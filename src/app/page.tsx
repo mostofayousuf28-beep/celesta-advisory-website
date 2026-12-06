@@ -1,162 +1,153 @@
 import Link from "next/link";
-import { Button, Card, Container, Initials, Section, SectionHead, Check } from "@/components/ui";
-import { CtaBand, FaqList, TestimonialsBlock, ToolCard, TrianglePattern } from "@/components/blocks";
-import { HeroVisual } from "@/components/HeroVisual";
-import { Reveal } from "@/components/Reveal";
+import { Button, Check, Eyebrow } from "@/components/ui";
+import { FaqList, ToolCard } from "@/components/blocks";
 import { CountUp } from "@/components/CountUp";
 import { Icon } from "@/components/Icon";
+import { LogoMark } from "@/components/Logo";
+import { FadeUp, HeroBackdrop, MountFade, SlideIn, StackedCards, WordsReveal } from "@/components/motion";
+import { ChecklistMock, DashboardMock, LandscapePanel, ModelMock, ProcessMock, ResearchMock, RunwayMock } from "@/components/Mocks";
 import { site } from "@/lib/site";
-import { services, capabilities, processSteps } from "@/content/services";
-import { stats, clients, homeFaqs, engagementModels, team } from "@/content/company";
+import { services } from "@/content/services";
+import { clients, homeFaqs, engagementModels, testimonials } from "@/content/company";
 import { caseStudies } from "@/content/caseStudies";
 import { tools } from "@/content/tools";
-import { posts, formatDate } from "@/content/posts";
+
+/* Section shell used across the page, matching Nouva's 96px rhythm and 1120px container */
+function Block({ id, children, className = "" }: { id?: string; children: React.ReactNode; className?: string }) {
+  return (
+    <section id={id} className={`relative px-5 py-20 sm:px-10 sm:py-24 ${className}`}>
+      <div className="mx-auto w-full max-w-[1120px]">{children}</div>
+    </section>
+  );
+}
+
+function Head({ eyebrow, title, lead, center }: { eyebrow: string; title: React.ReactNode; lead?: string; center?: boolean }) {
+  return (
+    <div className={`${center ? "mx-auto text-center" : ""} max-w-[650px]`}>
+      <FadeUp delay={0.2}>
+        <Eyebrow>{eyebrow}</Eyebrow>
+      </FadeUp>
+      <FadeUp delay={0.4}>
+        <h2 className="mt-5 text-[34px] leading-[1.06] font-medium tracking-[-0.04em] text-balance sm:text-[48px]">{title}</h2>
+      </FadeUp>
+      {lead && (
+        <FadeUp delay={0.5}>
+          <p className="mt-4 text-[16.5px] leading-relaxed text-muted">{lead}</p>
+        </FadeUp>
+      )}
+    </div>
+  );
+}
+
+const serviceMocks = [<ChecklistMock key="a" />, <ProcessMock key="b" />, <DashboardMock key="c" />, <ResearchMock key="d" />];
 
 export default function Home() {
+  const tickerItems = [
+    ...testimonials.map((t) => ({ kind: "quote" as const, ...t })),
+    ...caseStudies.map((c) => ({ kind: "result" as const, value: c.headline.value, label: c.headline.label, client: c.client, slug: c.slug })),
+  ];
+  // items: 0-1 quotes, 2-4 results. Each column gets its own order so neighbours never match.
+  const orders = [[0, 2, 3, 1, 4], [4, 1, 2, 0, 3], [3, 0, 4, 1, 2]];
+  const col = (c: number) => orders[c].map((k) => tickerItems[k]);
+
   return (
     <>
-      {/* HERO */}
-      <section className="relative pt-36 pb-10 sm:pt-44">
-        <Container className="text-center">
-          <Reveal>
+      {/* ───────────── HERO: landscape, sticky content, word blur-in ───────────── */}
+      <section className="relative h-[100svh] min-h-[640px] max-h-[900px] text-white">
+        <div className="absolute inset-0 overflow-hidden bg-[#1a0b1b] [mask-image:linear-gradient(180deg,#000_78%,transparent)]">
+          <HeroBackdrop src="/images/hero-dusk.jpg" alt="A lone figure walking toward a warm glow across dusk-lit purple hills" />
+          <div className="absolute inset-0 bg-gradient-to-b from-black/35 via-black/5 to-black/30" />
+        </div>
+        <div className="relative flex h-full flex-col items-center justify-center px-5 pt-16 text-center">
+          <MountFade delay={0.15}>
             <a
               href={site.calendly}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 py-1 pr-3 pl-1 text-[13px] text-muted backdrop-blur transition-colors hover:text-fg"
+              className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 py-1 pr-3.5 pl-1 text-[13px] text-white/85 backdrop-blur-md transition-colors hover:bg-white/15"
             >
-              <span className="rounded-full bg-accent px-2.5 py-0.5 text-[12px] font-medium text-on-accent">New</span>
-              Ontik Advisory is now Celesta. Same team, same commitment.
+              <span className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#241025]">New</span>
+              Ontik Advisory is now Celesta
             </a>
-          </Reveal>
-          <Reveal delay={80}>
-            <h1 className="mx-auto mt-7 max-w-[900px] text-[46px] leading-[1] font-medium tracking-[-0.05em] text-balance sm:text-[76px]">
-              Strategic advisory for businesses at every <span className="accent-serif text-accent">stage.</span>
-            </h1>
-          </Reveal>
-          <Reveal delay={160}>
-            <p className="mx-auto mt-6 max-w-[600px] text-[18px] leading-relaxed text-pretty text-muted">
-              We help startups, SMEs, enterprises and public institutions turn uncertainty into direction through research, financial advisory and
-              digital transformation.
+          </MountFade>
+          <h1 className="mt-7 max-w-[860px] text-[44px] leading-[1.02] font-medium tracking-[-0.045em] text-balance sm:text-[72px]">
+            <WordsReveal text="Strategic advisory for businesses at every" accent="stage." />
+          </h1>
+          <MountFade delay={0.4}>
+            <p className="mx-auto mt-6 max-w-[440px] text-[17px] leading-relaxed text-white/75">
+              Research, financial advisory and digital transformation that turn uncertainty into direction.
             </p>
-          </Reveal>
-          <Reveal delay={240} className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Button href={site.calendly} external arrow>
+          </MountFade>
+          <MountFade delay={0.5} className="mt-8 flex flex-wrap justify-center gap-3">
+            <a
+              href={site.calendly}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[15px] font-medium text-[#241025] transition-transform hover:-translate-y-0.5"
+            >
               Book a free 30-min call
-            </Button>
-            <Button href="/services" variant="outline">
+              <Icon name="arrow" className="h-4 w-4" strokeWidth={2} />
+            </a>
+            <Link href="/services" className="inline-flex items-center rounded-xl border border-white/30 px-5 py-3 text-[15px] font-medium text-white backdrop-blur-sm hover:bg-white/10">
               Explore services
-            </Button>
-          </Reveal>
-          <Reveal delay={300} className="mt-6 flex items-center justify-center gap-2 text-[14px] text-muted">
-            <span className="flex text-accent">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Icon key={i} name="star" className="h-3.5 w-3.5 fill-current" />
-              ))}
-            </span>
-            <span>
-              <strong className="font-medium text-fg">{site.googleRating}</strong> on Google · 40+ businesses advised
-            </span>
-          </Reveal>
-          <HeroVisual />
-        </Container>
+            </Link>
+          </MountFade>
+          <MountFade delay={1} className="mt-14">
+            <a href="#direction" className="flex flex-col items-center gap-1.5 text-[11.5px] tracking-[0.16em] text-white/70 uppercase">
+              Scroll to discover
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="nudge" aria-hidden="true">
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </a>
+          </MountFade>
+        </div>
       </section>
 
-      {/* CLIENTS */}
-      <section className="relative pt-4 pb-16">
-        <Container>
-          <p className="text-center text-[13px] tracking-[0.12em] text-muted uppercase">Trusted by founders and teams at</p>
-          <div className="marquee mt-7 overflow-hidden">
-            <div className="marquee__track gap-14 pr-14">
-              {[...clients, ...clients].map((c, i) => (
-                <span key={i} className="text-[24px] font-medium tracking-[-0.03em] whitespace-nowrap text-muted/70">
-                  {c}
-                </span>
-              ))}
-            </div>
+      {/* ───────────── DIRECTION + STATS (Nouva "benefits" cards, staggered) ───────────── */}
+      <Block id="direction" className="pt-10 sm:pt-12">
+        <FadeUp delay={0.2}>
+          <h2 className="mx-auto max-w-[900px] text-center text-[32px] leading-[1.12] font-medium tracking-[-0.04em] text-balance sm:text-[48px]">
+            Businesses don’t fail due to lack of effort. <span className="text-muted">They fail due to lack of </span>
+            <span className="accent-serif text-accent">direction.</span>
+          </h2>
+        </FadeUp>
+        <div className="mx-auto mt-14 grid max-w-[900px] gap-4 md:grid-cols-3 md:items-start">
+          {[
+            { v: 40, p: "", s: "+", t: "Businesses advised", d: "Startups, SMEs, enterprises and public institutions across Bangladesh and beyond." },
+            { v: 350, p: "$", s: "K+", t: "Capital raised by clients", d: "From US angels to Accelerating Asia, with investor materials we built together." },
+            { v: 3, p: "", s: " years", t: "Of focused advisory", d: "Same team since Ontik Advisory. A new name, the same commitment." },
+          ].map((c, i) => (
+            <FadeUp key={c.t} delay={0.2 + i * 0.2} className={i === 1 ? "md:mt-12" : ""}>
+              <div className="flex min-h-[300px] flex-col justify-between rounded-2xl border border-line bg-surface/80 p-6 backdrop-blur-sm">
+                <p className="text-[46px] leading-none font-medium tracking-[-0.045em]">
+                  <CountUp to={c.v} prefix={c.p} suffix={c.s} />
+                </p>
+                <p className="text-[15px] leading-relaxed text-muted">
+                  <span className="text-fg">{c.t}.</span> {c.d}
+                </p>
+              </div>
+            </FadeUp>
+          ))}
+        </div>
+      </Block>
+
+      {/* ───────────── LOGOS ───────────── */}
+      <section className="px-5 pb-6">
+        <p className="text-center text-[12.5px] tracking-[0.14em] text-muted uppercase">Trusted by founders and teams at</p>
+        <div className="marquee mx-auto mt-6 max-w-[1120px] overflow-hidden">
+          <div className="marquee__track gap-14 pr-14">
+            {[...clients, ...clients].map((c, i) => (
+              <span key={i} className="text-[22px] font-medium tracking-[-0.03em] whitespace-nowrap text-muted/70">
+                {c}
+              </span>
+            ))}
           </div>
-        </Container>
+        </div>
       </section>
 
-      {/* STATS */}
-      <Section className="pt-8 sm:pt-10">
-        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-line bg-line lg:grid-cols-4">
-          {stats.map((s) => (
-            <div key={s.label} className="bg-surface/90 p-6 backdrop-blur sm:p-8">
-              <p className="text-[32px] leading-none font-medium tracking-[-0.04em] sm:text-[44px] lg:text-[54px]">
-                <CountUp to={s.value} prefix={s.prefix} suffix={s.suffix} decimals={s.decimals ?? 0} />
-              </p>
-              <p className="mt-4 text-[15px] font-medium">{s.label}</p>
-              <p className="mt-1 text-[13.5px] leading-snug text-muted">{s.note}</p>
-            </div>
-          ))}
-        </div>
-      </Section>
-
-      {/* STATEMENT */}
-      <section className="relative py-16 sm:py-24">
-        <Container>
-          <Reveal>
-            <p className="mx-auto max-w-[960px] text-center text-[30px] leading-[1.18] font-medium tracking-[-0.035em] text-balance sm:text-[48px]">
-              Businesses don’t fail due to lack of effort. They fail due to lack of <span className="accent-serif text-accent">direction.</span>
-            </p>
-            <p className="mx-auto mt-7 max-w-[560px] text-center text-[17px] leading-relaxed text-muted">
-              Celesta means clarity and elevation. The triangle in our mark is direction. That is the job: structured analysis and practical
-              execution guidance for the decisions that matter most.
-            </p>
-          </Reveal>
-        </Container>
-      </section>
-
-      {/* WHO WE SERVE */}
-      <Section id="services">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHead
-            eyebrow="Who we serve"
-            title={
-              <>
-                End-to-end advisory, shaped to your <span className="accent-serif">stage.</span>
-              </>
-            }
-            lead="An extended advisory team across strategy, operations, financial planning and digital transformation."
-          />
-          <Button href="/services" variant="outline" arrow>
-            All services
-          </Button>
-        </div>
-        <div className="mt-12 grid gap-4 md:grid-cols-2">
-          {services.map((s, i) => (
-            <Reveal key={s.slug} delay={i * 60}>
-              <Link
-                href={`/services/${s.slug}`}
-                className="group flex h-full flex-col rounded-2xl border border-line bg-surface/80 p-7 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/40 sm:p-8"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                    <Icon name={s.icon} className="h-6 w-6" />
-                  </span>
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition-all group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
-                    <Icon name="arrow" className="h-4 w-4 -rotate-45" strokeWidth={2} />
-                  </span>
-                </div>
-                <h3 className="mt-8 text-[24px] font-medium tracking-[-0.025em]">{s.name}</h3>
-                <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{s.short}</p>
-                <div className="mt-6 flex flex-wrap gap-2">
-                  {s.offerings.map((o) => (
-                    <span key={o.title} className="rounded-full border border-line px-3 py-1 text-[12.5px] text-muted">
-                      {o.title}
-                    </span>
-                  ))}
-                </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* WHAT WE DO */}
-      <Section>
-        <SectionHead
+      {/* ───────────── THREE WAYS (Nouva feature cards with product shots) ───────────── */}
+      <Block>
+        <Head
           eyebrow="What we do"
           title={
             <>
@@ -164,192 +155,289 @@ export default function Home() {
             </>
           }
         />
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
-          {capabilities.map((c, i) => (
-            <Reveal key={c.title} delay={i * 80}>
-              <Card className="relative h-full overflow-hidden p-8">
-                <span className="text-[13px] font-medium text-accent tnum">0{i + 1}</span>
-                <h3 className="mt-10 text-[26px] font-medium tracking-[-0.03em]">{c.title}</h3>
-                <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{c.body}</p>
-                <div className="mt-7 flex flex-wrap gap-2">
-                  {c.tags.map((t) => (
-                    <span key={t} className="rounded-lg bg-surface-2 px-2.5 py-1 text-[12.5px] text-fg">
-                      {t}
-                    </span>
-                  ))}
+        <div className="mt-14 grid gap-4 md:grid-cols-3">
+          {[
+            { t: "Launch & raise", d: "Market research, financial models and investor materials that hold up to scrutiny.", m: <ModelMock />, pos: "50% 30%" },
+            { t: "Operate & scale", d: "Process design and outsourced finance that give growing businesses control.", m: <ProcessMock />, pos: "30% 60%" },
+            { t: "Transform with data", d: "Digital, AI and data strategy that turns systems into better decisions.", m: <DashboardMock />, pos: "70% 50%" },
+          ].map((c, i) => (
+            <FadeUp key={c.t} delay={0.2 + i * 0.2}>
+              <div className="h-full rounded-2xl border border-line bg-surface/80 p-3 backdrop-blur-sm">
+                <LandscapePanel className="h-[260px]" src="/images/hero-dusk.jpg" position={c.pos}>
+                  {c.m}
+                </LandscapePanel>
+                <div className="px-3 pt-5 pb-4">
+                  <h3 className="text-[20px] font-medium tracking-[-0.02em]">{c.t}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-muted">{c.d}</p>
                 </div>
-              </Card>
-            </Reveal>
+              </div>
+            </FadeUp>
           ))}
         </div>
-      </Section>
+      </Block>
 
-      {/* PROCESS */}
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.3fr]">
-          <div className="lg:sticky lg:top-32 lg:self-start">
-            <SectionHead
-              eyebrow="How we work"
-              title={
-                <>
-                  Strategy that turns into <span className="accent-serif">execution.</span>
-                </>
-              }
-              lead="Every engagement follows the same four steps, so you always know where we are and what comes next."
-            />
-            <Button href={site.calendly} external arrow className="mt-8">
-              Start with a discovery call
-            </Button>
-          </div>
-          <ol className="relative space-y-4">
-            {processSteps.map((p, i) => (
-              <Reveal as="li" key={p.n} delay={i * 70}>
-                <Card className="flex gap-6 p-7">
-                  <span className="text-[40px] leading-none font-medium tracking-[-0.04em] text-accent tnum">{p.n}</span>
-                  <div>
-                    <h3 className="text-[20px] font-medium tracking-[-0.02em]">{p.title}</h3>
-                    <p className="mt-2 text-[15.5px] leading-relaxed text-muted">{p.body}</p>
-                  </div>
-                </Card>
-              </Reveal>
-            ))}
-          </ol>
-        </div>
-      </Section>
-
-      {/* CASE STUDIES */}
-      <Section>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHead
-            eyebrow="Results"
-            title={
-              <>
-                From vision to <span className="accent-serif">backing.</span>
-              </>
-            }
-            lead="A few of the founders we've helped get investor-ready, and what happened next."
-          />
-          <Button href="/case-studies" variant="outline" arrow>
-            All case studies
-          </Button>
-        </div>
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
-          {caseStudies.map((c, i) => (
-            <Reveal key={c.slug} delay={i * 80}>
-              <Link
-                href={`/case-studies/${c.slug}`}
-                className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-surface/80 backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
-              >
-                <div className="relative h-[170px] overflow-hidden bg-[#1a0b1b] p-6 text-white">
-                  <TrianglePattern className="absolute inset-0 h-full w-full opacity-[0.12]" />
-                  <div className="absolute -right-10 -bottom-16 h-48 w-48 rounded-full bg-[#993b86] opacity-70 blur-3xl" />
-                  <p className="relative text-[13px] text-white/70">{c.client}</p>
-                  <p className="relative mt-3 text-[48px] leading-none font-medium tracking-[-0.04em] tnum">{c.headline.value}</p>
-                  <p className="relative mt-2 text-[13px] text-white/75">{c.headline.label}</p>
-                </div>
-                <div className="flex flex-1 flex-col p-6">
-                  <p className="text-[12.5px] text-muted">{c.sector}</p>
-                  <h3 className="mt-2 text-[19px] leading-snug font-medium tracking-[-0.02em]">{c.title}</h3>
-                  <span className="mt-auto inline-flex items-center gap-1.5 pt-6 text-[14px] font-medium text-accent">
-                    Read the story <Icon name="arrow" className="h-4 w-4 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+      {/* ───────────── WHO WE SERVE: sticky stacked cards that scale down ───────────── */}
+      <Block id="services">
+        <Head
+          eyebrow="Who we serve"
+          title={
+            <>
+              End-to-end advisory, shaped to your <span className="accent-serif">stage.</span>
+            </>
+          }
+          lead="An extended advisory team across strategy, operations, financial planning and digital transformation."
+        />
+        <div className="mt-14">
+          <StackedCards>
+            {services.map((s, i) => (
+              <div key={s.slug} className="grid gap-3 rounded-2xl border border-line bg-surface p-3 shadow-[0_30px_80px_-50px_rgba(36,16,37,0.6)] md:grid-cols-2">
+                <LandscapePanel className="h-[280px] md:h-[380px]" src={i % 2 ? "/images/portrait-dusk.jpg" : "/images/hero-dusk.jpg"} position={["40% 60%", "50% 40%", "65% 55%", "50% 70%"][i]}>
+                  {serviceMocks[i]}
+                </LandscapePanel>
+                <div className="flex flex-col justify-center p-5 sm:p-8">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
+                    <Icon name={s.icon} className="h-5 w-5" />
                   </span>
+                  <h3 className="mt-6 text-[28px] leading-tight font-medium tracking-[-0.03em]">{s.name}</h3>
+                  <p className="mt-3 text-[15.5px] leading-relaxed text-muted">{s.short}</p>
+                  <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {s.offerings.map((o) => (
+                      <li key={o.title} className="flex gap-2 text-[14px]">
+                        <Check className="mt-0.5" />
+                        {o.title}
+                      </li>
+                    ))}
+                  </ul>
+                  <div className="mt-7">
+                    <Button href={`/services/${s.slug}`} arrow>
+                      See how we help
+                    </Button>
+                  </div>
                 </div>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* TOOLS */}
-      <Section id="tools">
-        <div className="relative overflow-hidden rounded-[28px] border border-line bg-surface/70 p-7 backdrop-blur-sm sm:p-12">
-          <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-            <SectionHead
-              eyebrow="Free business tools"
-              title={
-                <>
-                  Run the numbers before you <span className="accent-serif">run the business.</span>
-                </>
-              }
-              lead="Six free tools our team built for founders and finance leads. No sign-up, and nothing you type leaves your browser."
-            />
-            <Button href="/tools" arrow>
-              Open all tools
-            </Button>
-          </div>
-          <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {tools.map((t, i) => (
-              <Reveal key={t.slug} delay={i * 50}>
-                <ToolCard slug={t.slug} className="bg-bg/60" />
-              </Reveal>
+              </div>
             ))}
-          </div>
+          </StackedCards>
         </div>
-      </Section>
+      </Block>
 
-      {/* WHY CELESTA */}
-      <Section>
-        <SectionHead
-          align="center"
+      {/* ───────────── WHY CELESTA (Nouva "endless possibilities" bento) ───────────── */}
+      <Block>
+        <Head
           eyebrow="Why Celesta"
           title={
             <>
-              No gimmicks. Just <span className="accent-serif">clarity.</span>
+              One partner, <span className="accent-serif">every stage.</span>
             </>
           }
-          lead="What businesses tell us makes the difference compared with a typical consultancy."
         />
-        <Reveal className="mt-12">
-          <div className="grid overflow-hidden rounded-2xl border border-line lg:grid-cols-2">
-            <div className="bg-surface/60 p-8 backdrop-blur sm:p-10">
-              <p className="text-[15px] font-medium text-muted">Typical consultancy</p>
-              <ul className="mt-6 space-y-4 text-[15.5px] text-muted">
-                {[
-                  "Generic frameworks reused across clients",
-                  "A report handed over, then gone",
-                  "Recommendations without the numbers behind them",
-                  "Senior people sell, juniors deliver",
-                  "Billed by the hour, not by the outcome",
-                ].map((x) => (
-                  <li key={x} className="flex gap-3">
-                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-muted/50" />
+        <div className="mt-14 grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+          <FadeUp delay={0.2}>
+            <div className="relative flex h-full min-h-[420px] flex-col justify-end overflow-hidden rounded-2xl p-7 text-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/portrait-dusk.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+              <div className="relative">
+                <LogoMark className="h-8 w-8" />
+                <p className="mt-5 text-[30px] leading-[1.08] font-medium tracking-[-0.035em]">
+                  Direction before <span className="accent-serif">execution.</span>
+                </p>
+                <p className="mt-3 max-w-[320px] text-[15px] text-white/75">Celesta means clarity and elevation. The triangle is direction.</p>
+                <a href={site.calendly} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex rounded-xl bg-white px-4 py-2.5 text-[14px] font-medium text-[#241025]">
+                  Book a free call
+                </a>
+              </div>
+            </div>
+          </FadeUp>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {[
+              ["Research-driven", "Every recommendation starts with primary and secondary research.", "chart"],
+              ["Practical execution", "Plans your team can actually run on Monday.", "rocket"],
+              ["Insight-led decisions", "Models, scenarios and data behind every call.", "gem"],
+              ["Partner, not vendor", "We co-create with your team and stay through execution.", "people"],
+              ["Transparent scope", "Clear deliverables and timelines agreed up front.", "scale"],
+              ["Investor-grade output", "Materials built to international standards.", "flow"],
+            ].map(([t, d, ic], i) => (
+              <FadeUp key={t} delay={0.2 + (i % 2) * 0.15 + Math.floor(i / 2) * 0.1}>
+                <div className="h-full rounded-2xl border border-line bg-surface/80 p-6 backdrop-blur-sm">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-2 text-accent">
+                    <Icon name={ic} className="h-5 w-5" />
+                  </span>
+                  <h3 className="mt-5 text-[18px] font-medium tracking-[-0.02em]">{t}</h3>
+                  <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted">{d}</p>
+                </div>
+              </FadeUp>
+            ))}
+          </div>
+        </div>
+      </Block>
+
+      {/* ───────────── COMPARISON (Celesta card slides in from the right) ───────────── */}
+      <Block>
+        <Head
+          center
+          eyebrow="The difference"
+          title={
+            <>
+              Typical consulting falls short. <span className="text-muted">Here’s why businesses choose</span>{" "}
+              <span className="accent-serif text-accent">Celesta.</span>
+            </>
+          }
+        />
+        <div className="mx-auto mt-14 grid max-w-[900px] items-center gap-4 md:grid-cols-2">
+          <FadeUp delay={0.2}>
+            <div className="rounded-2xl border border-line bg-surface/70 p-7 backdrop-blur-sm">
+              <p className="text-[17px] font-medium text-muted">Typical consultancy</p>
+              <ul className="mt-6 space-y-4 text-[15px] text-muted">
+                {["Generic frameworks reused everywhere", "A report handed over, then gone", "Advice without the numbers behind it", "Senior people sell, juniors deliver", "Billed by the hour"].map((x) => (
+                  <li key={x} className="flex items-center gap-3">
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full border border-line text-[11px]">×</span>
                     {x}
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="relative bg-[#1a0b1b] p-8 text-white sm:p-10">
-              <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-[#993b86] opacity-50 blur-3xl" aria-hidden="true" />
-              <p className="relative text-[15px] font-medium text-white/80">Celesta</p>
-              <ul className="relative mt-6 space-y-4 text-[15.5px]">
-                {[
-                  ["Research-driven", "Every recommendation starts with primary and secondary research."],
-                  ["Practical execution", "Plans your team can actually run on Monday."],
-                  ["Insight-led decisions", "Models, scenarios and data behind every call."],
-                  ["Partner, not vendor", "We co-create with your team and stay through execution."],
-                  ["Transparent scope", "Clear deliverables and timelines agreed up front."],
-                ].map(([t, d]) => (
-                  <li key={t} className="flex gap-3">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e3a6d6" strokeWidth="2.2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true">
-                      <path d="M5 12.5l4.5 4.5L19 7.5" />
-                    </svg>
-                    <span>
-                      <strong className="font-medium">{t}.</strong> <span className="text-white/70">{d}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
+          </FadeUp>
+          <SlideIn delay={0.2}>
+            <div className="relative overflow-hidden rounded-2xl p-8 text-white shadow-[0_40px_90px_-40px_rgba(83,31,85,0.8)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/images/hero-dusk.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[60%_40%]" loading="lazy" />
+              <div className="absolute inset-0 bg-[#241025]/55" />
+              <div className="relative">
+                <p className="flex items-center gap-2 text-[17px] font-medium">
+                  <LogoMark className="h-5 w-5" /> Celesta
+                </p>
+                <ul className="mt-6 space-y-4 text-[15px]">
+                  {["Research-led, built for your context", "We stay through execution", "Scenario models behind every call", "Senior advisors on every engagement", "Scoped and priced by outcome"].map((x) => (
+                    <li key={x} className="flex items-center gap-3">
+                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-[#993b86]">
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                      </span>
+                      {x}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
+          </SlideIn>
+        </div>
+      </Block>
+
+      {/* ───────────── FREE TOOLS ───────────── */}
+      <Block id="tools">
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <Head
+            eyebrow="Free business tools"
+            title={
+              <>
+                Run the numbers before you <span className="accent-serif">run the business.</span>
+              </>
+            }
+            lead="Six free tools our team built for founders and finance leads. No sign-up, and nothing you type leaves your browser."
+          />
+          <FadeUp delay={0.4}>
+            <Button href="/tools" arrow>
+              Open all tools
+            </Button>
+          </FadeUp>
+        </div>
+        <div className="mt-12 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+          <FadeUp delay={0.2}>
+            <Link href="/tools/pl-calculator" className="group block h-full rounded-2xl border border-line bg-surface/80 p-3 backdrop-blur-sm">
+              <LandscapePanel className="h-[300px] lg:h-[500px]" src="/images/hero-dusk.jpg" position="45% 60%">
+                <div className="flex w-full items-center justify-center gap-4">
+                  <ModelMock />
+                  <div className="hidden sm:block">
+                    <RunwayMock />
+                  </div>
+                </div>
+              </LandscapePanel>
+              <div className="flex items-end justify-between gap-4 px-3 pt-5 pb-3">
+                <div>
+                  <h3 className="text-[22px] font-medium tracking-[-0.025em]">P&amp;L Calculator</h3>
+                  <p className="mt-1.5 text-[15px] text-muted">Burn rate, break-even and runway, live as you type.</p>
+                </div>
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line transition-colors group-hover:bg-accent group-hover:text-on-accent">
+                  <Icon name="arrow" className="h-4 w-4" strokeWidth={2} />
+                </span>
+              </div>
+            </Link>
+          </FadeUp>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {tools
+              .filter((t) => t.slug !== "pl-calculator")
+              .slice(0, 4)
+              .map((t, i) => (
+                <FadeUp key={t.slug} delay={0.2 + i * 0.1}>
+                  <ToolCard slug={t.slug} />
+                </FadeUp>
+              ))}
           </div>
-        </Reveal>
-      </Section>
+        </div>
+      </Block>
 
-      <TestimonialsBlock />
+      {/* ───────────── TESTIMONIALS + RESULTS (vertical ticker columns) ───────────── */}
+      <Block>
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <Head
+            eyebrow="Client words & results"
+            title={
+              <>
+                Founders who never <span className="accent-serif">looked back.</span>
+              </>
+            }
+          />
+          <FadeUp delay={0.4}>
+            <div className="inline-flex items-center gap-3 rounded-2xl border border-line bg-surface/80 px-5 py-3 backdrop-blur">
+              <span className="text-[30px] leading-none font-medium tnum">{site.googleRating}</span>
+              <span className="text-[13px] text-muted">
+                <span className="block text-accent">★★★★★</span>Rated on Google
+              </span>
+            </div>
+          </FadeUp>
+        </div>
+        <FadeUp delay={0.2} className="mt-12">
+          <div className="grid h-[560px] gap-4 overflow-hidden md:grid-cols-3">
+            {[0, 1, 2].map((start, ci) => (
+              <div key={ci} className={`vticker ${ci === 1 ? "vticker--reverse" : ""} ${ci > 0 ? "hidden md:block" : ""}`} style={{ ["--dur" as string]: `${34 + ci * 6}s` }}>
+                <div className="vticker__track gap-4 pb-4">
+                  {[...col(start), ...col(start)].map((it, k) =>
+                    it.kind === "quote" ? (
+                      <figure key={k} className="rounded-2xl border border-line bg-surface/85 p-6 backdrop-blur-sm">
+                        <blockquote className="text-[17px] leading-snug tracking-[-0.01em]">“{it.quote}”</blockquote>
+                        <figcaption className="mt-5 text-[13.5px]">
+                          <span className="font-medium">{it.name}</span>
+                          <span className="block text-muted">
+                            {it.role}, {it.company}
+                          </span>
+                        </figcaption>
+                      </figure>
+                    ) : (
+                      <Link key={k} href={`/case-studies/${it.slug}`} className="relative block overflow-hidden rounded-2xl p-6 text-white">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={k % 2 ? "/images/hero-dusk.jpg" : "/images/portrait-dusk.jpg"} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                        <div className="absolute inset-0 bg-[#1a0b1b]/55" />
+                        <div className="relative">
+                          <p className="text-[13px] text-white/70">{it.client}</p>
+                          <p className="mt-3 text-[40px] leading-none font-medium tracking-[-0.04em] tnum">{it.value}</p>
+                          <p className="mt-2 text-[14px] text-white/80">{it.label}</p>
+                          <p className="mt-4 text-[13px] font-medium">Read the story →</p>
+                        </div>
+                      </Link>
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </FadeUp>
+      </Block>
 
-      {/* ENGAGEMENT MODELS */}
-      <Section>
-        <SectionHead
-          align="center"
+      {/* ───────────── WAYS TO WORK (Nouva pricing) ───────────── */}
+      <Block>
+        <Head
+          center
           eyebrow="Ways to work with us"
           title={
             <>
@@ -357,126 +445,97 @@ export default function Home() {
             </>
           }
         />
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
+        <div className="mt-14 grid gap-4 lg:grid-cols-3">
           {engagementModels.map((m, i) => (
-            <Reveal key={m.name} delay={i * 80}>
+            <FadeUp key={m.name} delay={0.2 + i * 0.1}>
               <div
-                className={`flex h-full flex-col rounded-2xl border p-8 backdrop-blur-sm ${
-                  m.featured ? "border-accent/50 bg-accent-soft shadow-[0_30px_70px_-45px_var(--accent)]" : "border-line bg-surface/80"
+                className={`relative flex h-full flex-col overflow-hidden rounded-2xl border p-7 ${
+                  m.featured ? "border-transparent text-white" : "border-line bg-surface/80 backdrop-blur-sm"
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <p className="text-[17px] font-medium">{m.name}</p>
-                  {m.featured && <span className="rounded-full bg-accent px-2.5 py-1 text-[11px] font-medium text-on-accent">Most common</span>}
+                {m.featured && (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="/images/portrait-dusk.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                    <div className="absolute inset-0 bg-[#1a0b1b]/60" />
+                  </>
+                )}
+                <div className="relative flex h-full flex-col">
+                  <div className="flex items-center justify-between">
+                    <p className="text-[17px] font-medium">{m.name}</p>
+                    {m.featured && <span className="rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium backdrop-blur">Most common</span>}
+                  </div>
+                  <p className="mt-6 text-[42px] leading-none font-medium tracking-[-0.045em]">{m.price}</p>
+                  <p className={`mt-2 text-[14px] ${m.featured ? "text-white/70" : "text-muted"}`}>{m.cadence}</p>
+                  <p className={`mt-5 text-[15px] leading-relaxed ${m.featured ? "text-white/80" : "text-muted"}`}>{m.body}</p>
+                  <ul className="mt-6 flex-1 space-y-3 text-[14.5px]">
+                    {m.points.map((p) => (
+                      <li key={p} className="flex gap-2.5">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke={m.featured ? "#e3a6d6" : "var(--accent)"} strokeWidth="2.2" strokeLinecap="round" className="mt-0.5 shrink-0" aria-hidden="true">
+                          <path d="M5 12.5l4.5 4.5L19 7.5" />
+                        </svg>
+                        {p}
+                      </li>
+                    ))}
+                  </ul>
+                  <a
+                    href={site.calendly}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`mt-8 rounded-xl px-5 py-3 text-center text-[15px] font-medium transition-colors ${
+                      m.featured ? "bg-white text-[#241025] hover:bg-white/90" : "border border-line hover:bg-surface-2"
+                    }`}
+                  >
+                    {m.cta}
+                  </a>
                 </div>
-                <p className="mt-6 text-[40px] leading-none font-medium tracking-[-0.04em]">{m.price}</p>
-                <p className="mt-2 text-[14px] text-muted">{m.cadence}</p>
-                <p className="mt-5 text-[15px] leading-relaxed text-muted">{m.body}</p>
-                <ul className="mt-6 flex-1 space-y-3 text-[15px]">
-                  {m.points.map((p) => (
-                    <li key={p} className="flex gap-2.5">
-                      <Check className="mt-0.5" />
-                      {p}
-                    </li>
-                  ))}
-                </ul>
-                <Button href={site.calendly} external variant={m.featured ? "primary" : "outline"} className="mt-8 w-full">
-                  {m.cta}
-                </Button>
               </div>
-            </Reveal>
+            </FadeUp>
           ))}
         </div>
-      </Section>
+      </Block>
 
-      {/* TEAM */}
-      <Section>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHead
-            eyebrow="The team"
-            title={
-              <>
-                The people behind the <span className="accent-serif">direction.</span>
-              </>
-            }
-            lead="Consultants, analysts and a bench of senior advisors, based in Gulshan, Dhaka."
-          />
-          <Button href="/about" variant="outline" arrow>
-            About Celesta
-          </Button>
-        </div>
-        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-          {team.map((m, i) => (
-            <Reveal key={m.name} delay={i * 50}>
-              <Card className="h-full p-6">
-                <Initials name={m.name} className="h-14 w-14 text-[18px]" />
-                <p className="mt-6 text-[16px] font-medium">{m.name}</p>
-                <p className="mt-1 text-[14px] text-muted">{m.role}</p>
-              </Card>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* INSIGHTS */}
-      <Section>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHead
-            eyebrow="Celesta insights"
-            title={
-              <>
-                Notes on raising, running and <span className="accent-serif">growing.</span>
-              </>
-            }
-          />
-          <Button href="/insights" variant="outline" arrow>
-            All insights
-          </Button>
-        </div>
-        <div className="mt-12 grid gap-4 lg:grid-cols-3">
-          {posts.map((p, i) => (
-            <Reveal key={p.slug} delay={i * 70}>
-              <Link href={`/insights/${p.slug}`} className="group flex h-full flex-col rounded-2xl border border-line bg-surface/80 p-7 backdrop-blur-sm transition-all hover:-translate-y-1 hover:border-accent/40">
-                <div className="flex items-center gap-3 text-[13px] text-muted">
-                  <span className="rounded-full bg-accent-soft px-2.5 py-0.5 font-medium text-accent">{p.category}</span>
-                  <span>{formatDate(p.date)}</span>
-                </div>
-                <h3 className="mt-6 text-[21px] leading-snug font-medium tracking-[-0.02em] group-hover:text-accent">{p.title}</h3>
-                <p className="mt-3 flex-1 text-[15px] leading-relaxed text-muted">{p.excerpt}</p>
-                <p className="mt-6 text-[13px] text-muted">{p.readTime}</p>
-              </Link>
-            </Reveal>
-          ))}
-        </div>
-      </Section>
-
-      {/* FAQ */}
-      <Section>
-        <div className="grid gap-12 lg:grid-cols-[1fr_1.6fr]">
-          <SectionHead
+      {/* ───────────── FAQ ───────────── */}
+      <Block>
+        <div className="grid gap-12 lg:grid-cols-[1fr_1.5fr]">
+          <Head
             eyebrow="FAQ"
             title={
               <>
-                Questions, <span className="accent-serif">answered.</span>
-              </>
-            }
-            lead={
-              <>
-                Something else on your mind? Email{" "}
-                <a href={`mailto:${site.email}`} className="text-accent underline-offset-4 hover:underline">
-                  {site.email}
-                </a>
-                .
+                You have questions. <span className="text-muted">We have answers.</span>
               </>
             }
           />
-          <FaqList items={homeFaqs} />
+          <FadeUp delay={0.2} y={40}>
+            <FaqList items={homeFaqs} />
+          </FadeUp>
         </div>
-      </Section>
+      </Block>
 
-      <CtaBand />
+      {/* ───────────── CTA on landscape ───────────── */}
+      <section className="px-5 pt-6 pb-24 sm:px-10">
+        <FadeUp delay={0.1}>
+          <div className="relative mx-auto max-w-[1120px] overflow-hidden rounded-2xl px-7 py-20 text-white sm:px-14 sm:py-24">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/hero-dusk.jpg" alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover object-[50%_55%]" loading="lazy" />
+            <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/25 to-transparent" />
+            <div className="relative max-w-[560px]">
+              <h2 className="text-[36px] leading-[1.05] font-medium tracking-[-0.04em] sm:text-[52px]">
+                Your next big move starts with a <span className="accent-serif">conversation.</span>
+              </h2>
+              <p className="mt-5 text-[17px] text-white/75">Book a free 30-minute call. You’ll leave with a clear next step, whether or not we work together.</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <a href={site.calendly} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-[15px] font-medium text-[#241025]">
+                  Book a free consultation <Icon name="arrow" className="h-4 w-4" strokeWidth={2} />
+                </a>
+                <Link href="/contact" className="inline-flex items-center rounded-xl border border-white/30 px-5 py-3 text-[15px] font-medium hover:bg-white/10">
+                  Send a message
+                </Link>
+              </div>
+            </div>
+          </div>
+        </FadeUp>
+      </section>
     </>
   );
 }
-
-export const dynamic = "force-static";

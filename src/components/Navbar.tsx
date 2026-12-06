@@ -27,7 +27,7 @@ export function Navbar() {
     <header className="fixed inset-x-0 top-0 z-50 px-3 pt-3 sm:px-5">
       <div
         className={`mx-auto flex max-w-[1200px] items-center justify-between gap-4 rounded-2xl border px-4 py-2.5 transition-all duration-300 sm:px-5 ${
-          scrolled || open ? "border-line bg-bg/75 shadow-[0_10px_30px_-18px_rgba(36,16,37,0.35)] backdrop-blur-xl" : "border-transparent bg-transparent"
+          scrolled || open ? "border-line bg-bg/80 shadow-[0_10px_30px_-18px_rgba(36,16,37,0.35)] backdrop-blur-xl" : "border-line/60 bg-bg/65 backdrop-blur-xl"
         }`}
       >
         <Logo />

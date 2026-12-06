@@ -289,3 +289,45 @@ input[type="range"] {
 }
 
 }
+
+/* Vertical testimonial ticker (Nouva-style columns) */
+.vticker {
+  mask-image: linear-gradient(180deg, transparent, #000 14%, #000 86%, transparent);
+}
+.vticker__track {
+  display: flex;
+  flex-direction: column;
+  animation: vticker var(--dur, 38s) linear infinite;
+}
+.vticker:hover .vticker__track {
+  animation-play-state: paused;
+}
+.vticker--reverse .vticker__track {
+  animation-direction: reverse;
+}
+@keyframes vticker {
+  to {
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vticker__track {
+    animation: none;
+  }
+}
+
+/* Scroll indicator */
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(5px);
+    opacity: 1;
+  }
+}
+.nudge {
+  animation: nudge 1.8s ease-in-out infinite;
+}
