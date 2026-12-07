@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { Container, Eyebrow } from "@/components/ui";
+import { MountFade, WordsReveal } from "@/components/motion";
+import { Block, Crumbs } from "@/components/page";
+import { PrivacyToc } from "@/components/PrivacyToc";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = { title: "Privacy Policy" };
@@ -36,31 +38,38 @@ const sections = [
 ];
 
 export default function PrivacyPage() {
+  const all = [...sections, { h: "Contact", p: `Questions about this policy? Email ${site.email} or write to us at ${site.address}.` }];
   return (
-    <section className="pt-36 pb-24 sm:pt-44">
-      <Container>
-        <div className="mx-auto max-w-[740px]">
-          <Eyebrow>Legal</Eyebrow>
-          <h1 className="mt-6 text-[44px] leading-none font-medium tracking-[-0.045em] sm:text-[60px]">Privacy Policy</h1>
-          <p className="mt-5 text-[15px] text-muted">Last updated: December 2026</p>
-          <div className="prose-celesta mt-10">
+    <>
+      <section className="px-5 pt-32 sm:px-10 sm:pt-40">
+        <div className="mx-auto max-w-[1120px] border-b border-line pb-12">
+          <MountFade delay={0.05}>
+            <Crumbs items={[{ label: "Privacy Policy" }]} />
+          </MountFade>
+          <h1 className="mt-8 text-[48px] leading-[0.98] font-medium tracking-[-0.05em] sm:text-[84px]">
+            <WordsReveal text="Your data," accent="handled with care." />
+          </h1>
+          <MountFade delay={0.5}>
+            <p className="mt-6 text-[15px] text-muted">Last updated: December 2026</p>
+          </MountFade>
+        </div>
+      </section>
+      <Block className="pt-12 sm:pt-14">
+        <div className="grid gap-12 lg:grid-cols-[260px_1fr]">
+          <PrivacyToc items={all.map((x) => x.h)} />
+          <div className="prose-celesta max-w-[720px]">
             <p>
-              Celesta Advisory (“Celesta”, “we”) respects your privacy. This policy explains what information we collect through {site.url.replace("https://", "")} and how we
-              use it.
+              Celesta Advisory (“Celesta”, “we”) respects your privacy. This policy explains what information we collect through {site.url.replace("https://", "")} and how we use it.
             </p>
-            {sections.map((s) => (
-              <div key={s.h}>
-                <h2>{s.h}</h2>
-                <p>{s.p}</p>
-              </div>
+            {all.map((x, i) => (
+              <section key={x.h} id={`s${i}`} className="scroll-mt-28">
+                <h2>{x.h}</h2>
+                <p>{x.p}</p>
+              </section>
             ))}
-            <h2>Contact</h2>
-            <p>
-              Questions about this policy? Email <strong>{site.email}</strong> or write to us at {site.address}.
-            </p>
           </div>
         </div>
-      </Container>
-    </section>
+      </Block>
+    </>
   );
 }

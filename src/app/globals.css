@@ -231,6 +231,9 @@ details > summary::-webkit-details-marker {
   width: max-content;
   animation: marquee 36s linear infinite;
 }
+.marquee__track--reverse {
+  animation-direction: reverse;
+}
 .marquee:hover .marquee__track {
   animation-play-state: paused;
 }
@@ -330,4 +333,11 @@ input[type="range"] {
 }
 .nudge {
   animation: nudge 1.8s ease-in-out infinite;
+}
+
+/* Giant footer wordmark */
+.wordmark {
+  font-size: clamp(88px, 21vw, 300px);
+  line-height: 0.8;
+  letter-spacing: -0.065em;
 }
